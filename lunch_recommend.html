@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘 뭐 먹지? - 날씨별 점심메뉴 추천</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .weather-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .weather-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .weather-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .weather-name {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .temperature-section {
+            margin-bottom: 20px;
+        }
+
+        .temp-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .temp-unit {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .recommend-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .recommend-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .recommend-btn:active {
+            transform: translateY(0);
+        }
+
+        .recommend-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3);
+        }
+
+        .menu-icon {
+            font-size: 5em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .menu-name {
+            font-size: 2em;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .menu-description {
+            font-size: 1.1em;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0.95;
+        }
+
+        .menu-reason {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .alternatives {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .alternatives-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .alternative-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .alternative-item {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .weather-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ 오늘 뭐 먹지?</h1>
+            <p class="subtitle">날씨에 따라 딱 맞는 점심메뉴를 추천해드려요!</p>
+        </div>
+
+        <div class="weather-section">
+            <div class="section-title">☀️ 오늘 날씨는 어떤가요?</div>
+            <div class="weather-grid">
+                <div class="weather-card" onclick="selectWeather('sunny')">
+                    <div class="weather-icon">☀️</div>
+                    <div class="weather-name">맑음</div>
+                </div>
+                <div class="weather-card" onclick="selectWeather('cloudy')">
+                    <div class="weather-icon">☁️</div>
+                    <div class="weather-name">흐림</div>
+                </div>
+                <div class="weather-card" onclick="selectWeather('rainy')">
+                    <div class="weather-icon">🌧️</div>
+                    <div class="weather-name">비</div>
+                </div>
+                <div class="weather-card" onclick="selectWeather('snowy')">
+                    <div class="weather-icon">❄️</div>
+                    <div class="weather-name">눈</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="temperature-section">
+            <div class="section-title">🌡️ 현재 기온은 몇 도인가요?</div>
+            <div class="temp-input-group">
+                <input type="number" id="temperature" placeholder="기온을 입력하세요" min="-30" max="45">
+                <span class="temp-unit">℃</span>
+            </div>
+        </div>
+
+        <button class="recommend-btn" onclick="recommendMenu()" id="recommendBtn" disabled>
+            메뉴 추천받기 🎯
+        </button>
+
+        <p class="error" id="error"></p>
+
+        <div class="result" id="result">
+            <div class="menu-card">
+                <div class="menu-icon" id="menuIcon"></div>
+                <div class="menu-name" id="menuName"></div>
+                <div class="menu-description" id="menuDescription"></div>
+                <div class="menu-reason" id="menuReason"></div>
+            </div>
+
+            <div class="alternatives">
+                <div class="alternatives-title">이런 메뉴는 어때요?</div>
+                <div class="alternative-items" id="alternatives"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedWeather = null;
+
+        // 날씨별 메뉴 데이터
+        const menuData = {
+            sunny: {
+                hot: {
+                    main: {
+                        icon: '🍜',
+                        name: '냉면',
+                        description: '시원하고 상큼한 냉면으로 더위를 날려보세요!',
+                        reason: '더운 날씨에는 시원한 음식이 최고! 냉면의 차가운 육수와 쫄깃한 면발이 땀 흘린 몸에 활력을 불어넣어줍니다. 새콤달콤한 맛이 입맛을 돋워줘요.'
+                    },
+                    alternatives: ['콩국수', '비빔국수', '샐러드', '냉우동', '초밥']
+                },
+                mild: {
+                    main: {
+                        icon: '🍕',
+                        name: '피자',
+                        description: '화창한 날씨, 기분 좋게 피자 한 판 어떠세요?',
+                        reason: '날씨 좋은 날엔 기분도 좋아지죠! 친구들과 함께 나눠먹기 좋은 피자로 즐거운 점심시간을 보내세요. 다양한 토핑으로 취향대로 골라먹는 재미도 있어요.'
+                    },
+                    alternatives: ['파스타', '햄버거', '샌드위치', '도시락', '덮밥']
+                },
+                cold: {
+                    main: {
+                        icon: '🍲',
+                        name: '김치찌개',
+                        description: '쌀쌀한 날씨, 따뜻한 김치찌개로 몸을 녹여보세요!',
+                        reason: '맑지만 추운 날씨엔 따끈한 국물 요리가 제격! 김치찌개의 얼큰한 국물이 온몸을 따뜻하게 해줍니다. 밥 한 공기 뚝딱!'
+                    },
+                    alternatives: ['된장찌개', '순두부찌개', '부대찌개', '설렁탕', '칼국수']
+                }
+            },
+            cloudy: {
+                hot: {
+                    main: {
+                        icon: '🥗',
+                        name: '샐러드',
+                        description: '무더운 날씨, 가볍게 샐러드로 건강하게!',
+                        reason: '흐린 날씨에도 무더울 땐 가벼운 음식이 좋아요. 신선한 채소와 닭가슴살로 건강하고 시원한 한 끼를 즐겨보세요.'
+                    },
+                    alternatives: ['포케', '월남쌈', '쌀국수', '샌드위치', '김밥']
+                },
+                mild: {
+                    main: {
+                        icon: '🍝',
+                        name: '파스타',
+                        description: '흐린 날씨에 어울리는 이탈리안 파스타!',
+                        reason: '흐린 날씨엔 왠지 모를 감성이 생기죠? 크림 파스타나 토마토 파스타로 여유로운 점심시간을 보내세요. 분위기 있는 식사가 되실 거예요.'
+                    },
+                    alternatives: ['리조또', '피자', '스테이크', '브런치', '오므라이스']
+                },
+                cold: {
+                    main: {
+                        icon: '🍜',
+                        name: '라면',
+                        description: '흐리고 쌀쌀한 날, 뜨끈한 라면 한 그릇!',
+                        reason: '날씨가 흐리고 쌀쌀하면 왠지 라면이 생각나죠? 뜨끈한 국물에 면을 호로록~ 간단하지만 든든한 한 끼가 됩니다.'
+                    },
+                    alternatives: ['우동', '짬뽕', '떡볶이', '어묵탕', '만두']
+                }
+            },
+            rainy: {
+                hot: {
+                    main: {
+                        icon: '🍛',
+                        name: '카레',
+                        description: '비 오는 날, 고소한 카레로 입맛 돋우기!',
+                        reason: '비 오는 날에는 카레의 진한 향과 맛이 기분을 좋게 해줘요. 더운 날씨지만 카레의 풍미가 입맛을 살려줍니다.'
+                    },
+                    alternatives: ['김치찌개', '된장찌개', '비빔밥', '볶음밥', '덮밥']
+                },
+                mild: {
+                    main: {
+                        icon: '🍜',
+                        name: '파전&막걸리',
+                        description: '비 오는 날 최고의 조합! 파전과 막걸리 (점심엔 막걸리 대신 음료로!)',
+                        reason: '비 오는 날엔 파전이 최고죠! 바삭한 파전에 간장 소스를 찍어먹는 맛이 일품입니다. 빗소리 들으며 여유롭게 즐겨보세요.'
+                    },
+                    alternatives: ['칼국수', '김치전', '해물전', '수제비', '만두']
+                },
+                cold: {
+                    main: {
+                        icon: '🍲',
+                        name: '부대찌개',
+                        description: '비 오고 추운 날, 얼큰한 부대찌개로 따뜻하게!',
+                        reason: '비까지 오고 추우면 속이 꽉 찬 따끈한 국물 요리가 필요해요! 부대찌개의 푸짐한 재료와 얼큰한 국물이 몸과 마음을 녹여줍니다.'
+                    },
+                    alternatives: ['김치찌개', '순두부찌개', '해장국', '곱창전골', '짬뽕']
+                }
+            },
+            snowy: {
+                hot: {
+                    main: {
+                        icon: '🍲',
+                        name: '샤브샤브',
+                        description: '눈 오는 날, 따뜻한 샤브샤브 어떠세요?',
+                        reason: '눈 오는 날엔 따뜻한 국물 요리! 샤브샤브로 신선한 채소와 고기를 즐기며 몸을 녹여보세요. 가벼우면서도 든든합니다.'
+                    },
+                    alternatives: ['전골', '찌개', '탕', '훠궈', '곰탕']
+                },
+                mild: {
+                    main: {
+                        icon: '🍲',
+                        name: '감자탕',
+                        description: '눈 내리는 풍경과 함께하는 뜨끈한 감자탕!',
+                        reason: '눈 내리는 날엔 뜨끈하고 얼큰한 감자탕이 최고! 푹 삶은 감자와 고기의 조화가 환상적입니다. 뼈 해장국이라고도 불리죠.'
+                    },
+                    alternatives: ['김치찌개', '부대찌개', '해장국', '갈비탕', '설렁탕']
+                },
+                cold: {
+                    main: {
+                        icon: '🍜',
+                        name: '칼국수',
+                        description: '눈 오고 추운 날, 얼큰한 칼국수로 몸을 녹이세요!',
+                        reason: '눈 오고 추운 날엔 뜨끈한 칼국수가 제격! 쫄깃한 면발과 시원한 국물이 얼어붙은 몸을 따뜻하게 녹여줍니다. 든든하고 속 편한 한 끼!'
+                    },
+                    alternatives: ['수제비', '만두국', '떡국', '해장국', '짬뽕']
+                }
+            }
+        };
+
+        function selectWeather(weather) {
+            // 이전 선택 해제
+            document.querySelectorAll('.weather-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // 현재 선택
+            event.target.closest('.weather-card').classList.add('selected');
+            selectedWeather = weather;
+
+            // 버튼 활성화 체크
+            checkButtonState();
+        }
+
+        function checkButtonState() {
+            const temperature = document.getElementById('temperature').value;
+            const btn = document.getElementById('recommendBtn');
+
+            if (selectedWeather && temperature !== '') {
+                btn.disabled = false;
+            } else {
+                btn.disabled = true;
+            }
+        }
+
+        // 기온 입력 시 버튼 활성화 체크
+        document.getElementById('temperature').addEventListener('input', checkButtonState);
+
+        function getTemperatureCategory(temp) {
+            if (temp >= 25) return 'hot';
+            if (temp >= 10) return 'mild';
+            return 'cold';
+        }
+
+        function recommendMenu() {
+            const temperature = parseFloat(document.getElementById('temperature').value);
+            const error = document.getElementById('error');
+            const result = document.getElementById('result');
+
+            // 검증
+            if (!selectedWeather) {
+                error.textContent = '날씨를 선택해주세요!';
+                error.style.display = 'block';
+                return;
+            }
+
+            if (isNaN(temperature) || temperature < -30 || temperature > 45) {
+                error.textContent = '올바른 기온을 입력해주세요! (-30°C ~ 45°C)';
+                error.style.display = 'block';
+                return;
+            }
+
+            error.style.display = 'none';
+
+            // 기온 범주 결정
+            const tempCategory = getTemperatureCategory(temperature);
+
+            // 메뉴 가져오기
+            const menuInfo = menuData[selectedWeather][tempCategory];
+
+            // 결과 표시
+            document.getElementById('menuIcon').textContent = menuInfo.main.icon;
+            document.getElementById('menuName').textContent = menuInfo.main.name;
+            document.getElementById('menuDescription').textContent = menuInfo.main.description;
+            document.getElementById('menuReason').textContent = '💡 ' + menuInfo.main.reason;
+
+            // 대안 메뉴 표시
+            const alternativesHtml = menuInfo.alternatives.map(alt => 
+                `<div class="alternative-item">${alt}</div>`
+            ).join('');
+            document.getElementById('alternatives').innerHTML = alternativesHtml;
+
+            // 결과 표시
+            result.style.display = 'block';
+            result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
